@@ -87,6 +87,15 @@ button{cursor:pointer}
 .add{height:42px;border:0;border-radius:10px;background:var(--or);color:#000;font-weight:800;font-size:14px;margin-top:6px;width:100%}
 .add:active{background:var(--or2)}
 .inc{font-size:12px;color:var(--or);font-weight:700;min-height:16px}
+.ph{position:relative;overflow:hidden}
+.ph.so img{filter:brightness(.5)}
+.esg{position:absolute;left:-12%;right:-12%;top:43%;background:#d62828;color:#fff;font:800 22px/1 var(--cond);letter-spacing:2px;text-align:center;padding:8px 0 6px;transform:rotate(-8deg);box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
+.esgmsg{color:#ff6b6b;font-size:12.5px;font-weight:700;line-height:1.3}
+.flv{display:block}.flv span{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.flv select{width:100%;height:40px;border-radius:10px;border:1px solid #333;background:#0d0d0d;color:#fff;font-size:15px;padding:0 8px}
+.flv select.need{border-color:#ff6b6b;box-shadow:0 0 0 2px rgba(255,107,107,.35)}
+.qty.off{opacity:.4}.add:disabled{background:#3a3a3a;color:#999;cursor:not-allowed}
+.ln .fv{color:#ffb27a;font-size:12.5px;font-weight:700}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:50px 10px}
 
 /* Barra fixa do carrinho */
@@ -162,17 +171,19 @@ button{cursor:pointer}
 </section>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=7"></script>
-<script src="api.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="api.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const CACHE = 't2m_cat_v1', CART = 't2m_cart_v1';
 let S = { min_order: 700, whatsapp: '' }, P = [], cat = 'Todos', q = '', cart = {}, busy = false;
-const pick = {}; // quantidade escolhida em cada card
+const pick = {}, pickF = {}; // quantidade e sabor escolhidos em cada card
 try { cart = JSON.parse(localStorage.getItem(CART) || '{}') || {}; } catch (e) {}
 const save = () => { try { localStorage.setItem(CART, JSON.stringify(cart)); } catch (e) {} };
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const pOf = k => byId(splitKey(k)[0]), flOf = k => splitKey(k)[1];
+const inCartOf = id => Object.keys(cart).reduce((n, k) => n + (splitKey(k)[0] === String(id) ? cart[k] : 0), 0);
 const byId = id => P.find(p => String(p.id) === String(id));
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 1800); }
@@ -200,21 +211,22 @@ function renderGrid() {
   if (!P.length) { $('grid').innerHTML = '<div class="empty">Nenhum produto cadastrado ainda.</div>'; return; }
   if (!list.length) { $('grid').innerHTML = '<div class="empty">Nenhum produto encontrado.</div>'; return; }
   $('grid').innerHTML = list.map(p => {
-    const inCart = cart[p.id] || 0, v = pick[p.id] || 1;
+    const inCart = inCartOf(p.id), v = pick[p.id] || 1, so = isSoldOut(p);
     return '<article class="card" data-id="' + esc(p.id) + '">' +
-      '<div class="ph">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" width="600" height="600">' : '<span class="no">SEM FOTO</span>') + '</div>' +
+      '<div class="ph' + (so ? ' so' : '') + '">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" width="600" height="600">' : '<span class="no">SEM FOTO</span>') + (so ? '<span class="esg">ESGOTADO</span>' : '') + '</div>' +
       '<div class="bd"><h3 class="nm">' + esc(p.name) + '</h3>' +
       (p.description ? '<p class="ds">' + esc(p.description) + '</p>' : '') +
       '<div class="pr">' + BRL(p.price) + '<small>/un</small></div>' +
-      '<div class="qty"><button type="button" data-a="dec" aria-label="Diminuir">−</button><input type="number" inputmode="numeric" min="1" value="' + v + '" data-a="pick" aria-label="Quantidade"><button type="button" data-a="inc" aria-label="Aumentar">+</button></div>' +
-      '<button type="button" class="add" data-a="add">Adicionar</button>' +
+      stockHTML(p, pickF[p.id]) +
+      '<div class="qty' + (so ? ' off' : '') + '"><button type="button" data-a="dec" aria-label="Diminuir"' + (so ? ' disabled' : '') + '>−</button><input type="number" inputmode="numeric" min="1" value="' + v + '" data-a="pick" aria-label="Quantidade"' + (so ? ' disabled' : '') + '><button type="button" data-a="inc" aria-label="Aumentar"' + (so ? ' disabled' : '') + '>+</button></div>' +
+      '<button type="button" class="add" data-a="add"' + (so ? ' disabled>Esgotado' : '>Adicionar') + '</button>' +
       '<div class="inc">' + (inCart ? 'No carrinho: ' + inCart : '') + '</div></div></article>';
   }).join('');
 }
 
 function totals() {
   let n = 0, t = 0;
-  for (const id in cart) { const p = byId(id); if (p) { n += cart[id]; t += cart[id] * Number(p.price); } }
+  for (const k in cart) { const p = pOf(k); if (p) { n += cart[k]; t += cart[k] * Number(p.price); } }
   return { n, t };
 }
 
@@ -227,13 +239,13 @@ function renderBar() {
 }
 
 function renderCart(errMsg) {
-  const ids = Object.keys(cart).filter(id => byId(id));
+  const ids = Object.keys(cart).filter(k => pOf(k));
   const { n, t } = totals(), min = Number(S.min_order || 0);
   $('lines').innerHTML = ids.length ? ids.map(id => {
-    const p = byId(id), qn = cart[id];
+    const p = pOf(id), qn = cart[id], f = flOf(id);
     return '<div class="ln" data-id="' + esc(id) + '">' +
       (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="" loading="lazy">' : '<div class="ni"></div>') +
-      '<div><div class="t">' + esc(p.name) + '</div><div class="u">' + BRL(p.price) + ' / un</div></div>' +
+      '<div><div class="t">' + esc(p.name) + '</div>' + (f ? '<div class="fv">Sabor: ' + esc(f) + '</div>' : '') + '<div class="u">' + BRL(p.price) + ' / un</div></div>' +
       '<div class="st">' + BRL(qn * p.price) + '</div>' +
       '<div class="qty"><button type="button" data-a="cdec" aria-label="Diminuir">−</button><input type="number" inputmode="numeric" min="0" value="' + qn + '" data-a="cset" aria-label="Quantidade"><button type="button" data-a="cinc" aria-label="Aumentar">+</button></div>' +
       '<button type="button" class="rm" data-a="crm">Remover</button></div>';
@@ -260,18 +272,23 @@ function closeCart() { $('ov').classList.remove('show'); $('drawer').classList.r
 
 $('grid').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
-  const card = b.closest('.card'), id = card.dataset.id, inp = card.querySelector('input');
+  const card = b.closest('.card'), id = card.dataset.id, inp = card.querySelector('input[data-a=pick]'), p = byId(id);
+  if (!p || isSoldOut(p) || b.dataset.a === 'flv') return;
   let v = Math.max(1, parseInt(inp.value, 10) || 1);
   if (b.dataset.a === 'inc') v++;
   else if (b.dataset.a === 'dec') v = Math.max(1, v - 1);
   else if (b.dataset.a === 'add') {
-    setCart(id, (cart[id] || 0) + v);
-    card.querySelector('.inc').textContent = 'No carrinho: ' + cart[id];
-    toast('✔ ' + v + ' adicionado(s) ao carrinho'); v = 1;
+    const sel = card.querySelector('select[data-a=flv]'), f = sel ? sel.value : '';
+    if (sel && !f) { sel.classList.add('need'); sel.focus(); toast('Escolha o sabor'); return; }
+    if (!itemOk(p, f)) { toast('Sabor indisponível'); return; }
+    const k = cartKey(id, f); setCart(k, (cart[k] || 0) + v);
+    card.querySelector('.inc').textContent = 'No carrinho: ' + inCartOf(id);
+    toast('✔ ' + v + ' adicionado(s) ao carrinho' + (f ? ' (' + f + ')' : '')); v = 1;
   } else return;
   pick[id] = v; inp.value = v;
 });
 $('grid').addEventListener('change', e => {
+  if (e.target.dataset.a === 'flv') { pickF[e.target.closest('.card').dataset.id] = e.target.value; e.target.classList.toggle('need', !e.target.value); return; }
   if (e.target.dataset.a !== 'pick') return;
   const id = e.target.closest('.card').dataset.id, v = Math.max(1, Math.min(9999, parseInt(e.target.value, 10) || 1));
   pick[id] = v; e.target.value = v;
@@ -302,7 +319,7 @@ $('foot').addEventListener('click', async e => {
   if (!wa) { renderCart('WhatsApp da loja ainda não configurado.'); return; }
   busy = true; renderCart();
   try {
-    const items = Object.keys(cart).filter(id => byId(id)).map(id => ({ id: Number(id), qty: cart[id] }));
+    const items = Object.keys(cart).filter(k => pOf(k)).map(k => ({ id: Number(splitKey(k)[0]), qty: cart[k], flavor: flOf(k) || null }));
     const r = await API.rpc('place_order', { p_customer: name, p_items: items });
     const msg = orderText({ customer: name, items: r.items, units: r.units, total: r.total });
     cart = {}; save(); busy = false; renderBar(); renderCart();
@@ -310,7 +327,7 @@ $('foot').addEventListener('click', async e => {
     location.href = 'https://api.whatsapp.com/send?phone=' + wa + '&text=' + encodeURIComponent(msg);
   } catch (err) {
     busy = false; renderCart(err.message || 'Não foi possível enviar. Tente novamente.');
-    if (/disponível/.test(err.message || '')) load();
+    if (/disponível|esgotad|sabor/i.test(err.message || '')) load();
   }
 });
 
@@ -321,11 +338,13 @@ async function load() {
   try {
     const [st, pr] = await Promise.all([
       API.rest('settings?id=eq.1&select=*'),
-      API.rest('products?visible=eq.true&select=id,name,description,category,price,image_url&order=category.asc,name.asc')
+      API.rest('products?visible=eq.true&select=id,name,description,category,price,image_url,sold_out,flavors&order=category.asc,name.asc')
     ]);
     if (st && st[0]) S = st[0];
     P = pr || [];
-    for (const id in cart) if (!byId(id)) delete cart[id];
+    let removed = 0;
+    for (const k of Object.keys(cart)) { const p = pOf(k); if (!p || !itemOk(p, flOf(k))) { if (p) removed++; delete cart[k]; } }
+    if (removed) setTimeout(() => toast('Itens esgotados foram retirados do carrinho'), 300);
     save();
     try { localStorage.setItem(CACHE, JSON.stringify({ S, P })); } catch (e) {}
     show();

@@ -56,7 +56,15 @@ section.on{display:block}
 .prod .m{color:var(--mute);font-size:13px}
 .prod .p{color:var(--or);font-weight:800;font-size:14px}
 .prod .p s{color:var(--mute);font-weight:600}
-.tag.g{background:#1f1f1f;color:#bbb}.tag.ok{background:#16301f;color:#7ee2a0}
+.tag.g{background:#1f1f1f;color:#bbb}.tag.ok{background:#16301f;color:#7ee2a0}.tag.no{background:#3a0f0f;color:#ff8a8a}
+.stk{min-width:132px}.stk.on{background:#10301c;border-color:#1f7a3e;color:#8ff0b0}.stk.out{background:#3a0f0f;border-color:#a32020;color:#ffb0b0}
+.fls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:34px;padding:0 10px;border-radius:999px;border:1px solid #333;background:#141414;font-size:13px;font-weight:700}
+.chip.out{border-color:#5a1a1a;background:#2a0d0d;color:#ff9a9a;text-decoration:line-through}
+.flist{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.frow{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+.frow .inp{height:42px}
+.fadd{display:grid;grid-template-columns:1fr auto;gap:6px}
 .ch{display:flex;gap:8px;margin-bottom:12px}.ch .tab{flex:1;height:46px}
 .chtag{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:middle}
 .chtag.varejo{background:#ff6b00;color:#000}.chtag.atacado{background:#fff;color:#000}
@@ -190,6 +198,11 @@ section.on{display:block}
       <label class="f"><span>Disponível no varejo</span><select class="inp" id="mRVis"><option value="1">Sim</option><option value="0">Não</option></select></label>
       <label class="chk" style="margin-top:26px"><input type="checkbox" id="mFeat"> Destaque no varejo</label>
     </div>
+    <label class="f"><span>Estoque</span><select class="inp" id="mStock"><option value="0">🟢 Disponível</option><option value="1">🔴 Esgotado</option></select></label>
+    <div class="f"><span style="display:block;font-size:13px;color:var(--mute);margin-bottom:6px">Sabores (opcional) — toque em 🟢/🔴 para marcar disponível ou esgotado</span>
+      <div class="flist" id="flist"></div>
+      <div class="fadd"><input class="inp" id="fNew" maxlength="40" placeholder="Digite um sabor e toque em Adicionar" enterkeyhint="done"><button type="button" class="btn" id="fAdd">+ Adicionar</button></div>
+    </div>
     <datalist id="catList"></datalist>
     <div class="msg" id="mMsg"></div>
     <button class="btn or" style="width:100%" id="mSave">Salvar produto</button>
@@ -206,8 +219,8 @@ section.on{display:block}
   <div class="edf"><button type="button" class="btn sm" id="edCancel">Cancelar</button><button type="button" class="btn sm" id="edAuto">Automático</button><button type="button" class="btn sm or" id="edOk">Aplicar</button></div>
 </div></div>
 
-<script src="config.js?v=7"></script>
-<script src="api.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="api.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -258,7 +271,10 @@ function renderProducts() {
     '<div class="m">' + esc(p.category) + '</div>' +
     '<div class="p">Atacado: ' + (p.price != null ? BRL(p.price) : '—') + (p.visible ? '' : ' <span class="tag g">fora do atacado</span>') + '</div>' +
     '<div class="p">Varejo: ' + (p.retail_price != null ? (p.promo_price != null ? '<s>' + BRL(p.retail_price) + '</s> ' + BRL(p.promo_price) : BRL(p.retail_price)) : '—') + (p.retail_visible ? '' : ' <span class="tag g">fora do varejo</span>') + '</div></div>' +
-    '<div class="acts"><button class="btn sm" data-a="edit">Editar</button>' +
+    (flavorsOf(p).length ? '<div class="fls">' + flavorsOf(p).map((f, k) => '<button class="chip' + (f.available === false ? ' out' : '') + '" data-a="flv" data-k="' + k + '" title="Toque para alternar">' + (f.available === false ? '🔴 ' : '🟢 ') + esc(f.name) + '</button>').join('') + '</div>' : '') +
+    '<div class="acts"><button class="btn sm stk ' + (p.sold_out ? 'out' : 'on') + '" data-a="stock">' + (p.sold_out ? '🔴 Esgotado' : '🟢 Disponível') + '</button>' +
+    (!p.sold_out && isSoldOut(p) ? '<span class="tag no" style="align-self:center">Esgotado: todos os sabores</span>' : '') +
+    '<button class="btn sm" data-a="edit">Editar</button>' +
     '<button class="btn sm" data-a="vis">Atacado: ' + (p.visible ? 'Sim' : 'Não') + '</button>' +
     '<button class="btn sm" data-a="rvis">Varejo: ' + (p.retail_visible ? 'Sim' : 'Não') + '</button>' +
     '<button class="btn sm red" data-a="del">Excluir</button></div></div>').join('')
@@ -271,7 +287,15 @@ $('pList').addEventListener('click', async e => {
   if (b.dataset.a === 'edit') return openModal(p);
   b.disabled = true;
   try {
-    if (b.dataset.a === 'vis' || b.dataset.a === 'rvis') {
+    if (b.dataset.a === 'stock') {
+      await guard(() => API.rest('products?id=eq.' + p.id, { method: 'PATCH', body: { sold_out: !p.sold_out } }));
+      p.sold_out = !p.sold_out;
+    } else if (b.dataset.a === 'flv') {
+      const fl = flavorsOf(p).map(f => ({ name: f.name, available: f.available !== false })), k = +b.dataset.k;
+      fl[k].available = !fl[k].available;
+      await guard(() => API.rest('products?id=eq.' + p.id, { method: 'PATCH', body: { flavors: fl } }));
+      p.flavors = fl;
+    } else if (b.dataset.a === 'vis' || b.dataset.a === 'rvis') {
       const k = b.dataset.a === 'vis' ? 'visible' : 'retail_visible';
       if (!p[k] && k === 'visible' && p.price == null) { alert('Cadastre o preço de atacado antes (botão Editar).'); b.disabled = false; return; }
       if (!p[k] && k === 'retail_visible' && p.retail_price == null) { alert('Cadastre o preço de varejo antes (botão Editar).'); b.disabled = false; return; }
@@ -299,6 +323,8 @@ function openModal(p) {
   $('mRetail').value = p && p.retail_price != null ? p.retail_price : ''; $('mPromo').value = p && p.promo_price != null ? p.promo_price : '';
   $('mVis').value = !p || p.visible ? '1' : '0'; $('mRVis').value = !p || p.retail_visible ? '1' : '0';
   $('mFeat').checked = !!(p && p.featured);
+  $('mStock').value = p && p.sold_out ? '1' : '0';
+  FL = flavorsOf(p).map(f => ({ name: f.name, available: f.available !== false })); renderFl(); $('fNew').value = '';
   $('mMsg').textContent = ''; $('mMsg').className = 'msg';
   $('mImgMsg').textContent = 'Ex.: frente, tabela nutricional, ingredientes, outros ângulos.';
   $('ov').classList.add('show'); document.body.style.overflow = 'hidden';
@@ -453,6 +479,34 @@ $('gal').addEventListener('click', async e => {
   renderGal();
 });
 
+/* ---------- sabores no formulário ---------- */
+let FL = [];
+function renderFl() {
+  $('flist').innerHTML = FL.map((f, i) => '<div class="frow" data-i="' + i + '"><input class="inp" data-f="name" maxlength="40" value="' + esc(f.name) + '" aria-label="Nome do sabor">' +
+    '<button type="button" class="btn sm stk ' + (f.available ? 'on' : 'out') + '" data-f="tog" style="min-width:0">' + (f.available ? '🟢 Disponível' : '🔴 Esgotado') + '</button>' +
+    '<button type="button" class="btn sm red" data-f="del" aria-label="Remover sabor">✕</button></div>').join('');
+}
+function addFl() {
+  const v = $('fNew').value.trim(); if (!v) return;
+  if (FL.some(f => f.name.toLowerCase() === v.toLowerCase())) { $('fNew').select(); return; }
+  if (FL.length >= 50) return;
+  FL.push({ name: v, available: true }); $('fNew').value = ''; renderFl(); $('fNew').focus();
+}
+function flavorsClean() {
+  const seen = new Set(), out = [];
+  for (const f of FL) { const n = f.name.trim().slice(0, 40); if (n && !seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); out.push({ name: n, available: !!f.available }); } }
+  return out;
+}
+$('fAdd').addEventListener('click', addFl);
+$('fNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFl(); } });
+$('flist').addEventListener('input', e => { if (e.target.dataset.f === 'name') FL[+e.target.closest('.frow').dataset.i].name = e.target.value; });
+$('flist').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === 'name') return;
+  const i = +b.closest('.frow').dataset.i;
+  if (b.dataset.f === 'tog') FL[i].available = !FL[i].available; else FL.splice(i, 1);
+  renderFl();
+});
+
 $('fProd').addEventListener('submit', async e => {
   e.preventDefault(); if (imgBusy) return;
   const m = $('mMsg'); m.className = 'msg'; m.textContent = 'Salvando...'; $('mSave').disabled = true;
@@ -461,7 +515,8 @@ $('fProd').addEventListener('submit', async e => {
     const data = {
       name: $('mName').value.trim(), description: $('mDesc').value.trim(), category: $('mCat').value.trim() || 'Outros',
       price: num('mPrice'), retail_price: num('mRetail'), promo_price: num('mPromo'),
-      visible: $('mVis').value === '1', retail_visible: $('mRVis').value === '1', featured: $('mFeat').checked
+      visible: $('mVis').value === '1', retail_visible: $('mRVis').value === '1', featured: $('mFeat').checked,
+      sold_out: $('mStock').value === '1', flavors: flavorsClean()
     };
     if (!data.name) throw new Error('Preencha o nome do produto.');
     for (const k of ['price', 'retail_price', 'promo_price']) if (data[k] !== null && !(data[k] >= 0)) throw new Error('Preço inválido.');
@@ -516,7 +571,7 @@ function renderOrders() {
     '<div class="ord' + (o.status === 'separado' ? ' sep' : '') + '" data-id="' + o.id + '">' +
     '<h3><span><span class="chtag ' + (o.channel === 'varejo' ? 'varejo">VAREJO' : 'atacado">ATACADO') + '</span>' + esc(o.customer) + '</span><span class="st">' + (o.status === 'separado' ? 'Separado' : 'Novo') + '</span></h3>' +
     '<div class="d">Pedido #' + o.id + ' · ' + fmtDate(o.created_at) + '</div><ul>' +
-    (o.items || []).map(i => '<li>' + esc(i.name) + '<span>' + i.qty + ' un × ' + BRL(i.price) + ' = ' + BRL(i.subtotal) + '</span></li>').join('') +
+    (o.items || []).map(i => '<li>' + esc(i.name) + (i.flavor ? ' — <b style="color:var(--or)">' + esc(i.flavor) + '</b>' : '') + '<span>' + i.qty + ' un × ' + BRL(i.price) + ' = ' + BRL(i.subtotal) + '</span></li>').join('') +
     '</ul><div class="tt"><span>' + o.total_units + ' unidades</span><b>' + BRL(o.total) + '</b></div>' +
     '<div class="tools" style="margin:0"><button class="btn sm or" data-a="st">' + (o.status === 'separado' ? 'Voltar para novo' : '✔ Marcar como separado') + '</button>' +
     '<button class="btn sm" data-a="cp">Copiar pedido</button></div></div>').join('')

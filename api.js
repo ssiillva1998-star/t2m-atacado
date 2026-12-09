@@ -69,11 +69,24 @@
   window.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   };
+  // Estoque e sabores (compartilhado pelos catálogos)
+  window.flavorsOf = function (p) { return Array.isArray(p && p.flavors) ? p.flavors.filter(function (f) { return f && f.name; }) : []; };
+  window.isSoldOut = function (p) { var f = flavorsOf(p); return !!p.sold_out || (f.length > 0 && !f.some(function (x) { return x.available !== false; })); };
+  window.cartKey = function (id, f) { return id + '|' + (f || ''); };
+  window.splitKey = function (k) { k = String(k); var i = k.indexOf('|'); return i < 0 ? [k, ''] : [k.slice(0, i), k.slice(i + 1)]; };
+  window.itemOk = function (p, f) { var fl = flavorsOf(p); if (!p || isSoldOut(p)) return false; if (!fl.length) return !f; return fl.some(function (x) { return x.name === f && x.available !== false; }); };
+  window.stockHTML = function (p, sel) {
+    if (isSoldOut(p)) return '<div class="esgmsg">Produto indisponível no momento</div>';
+    var fl = flavorsOf(p); if (!fl.length) return '';
+    return '<label class="flv"><span>Escolha o sabor</span><select data-a="flv" aria-label="Escolha o sabor"><option value="">Escolha o sabor</option>' +
+      fl.map(function (f) { var ok = f.available !== false; return '<option value="' + esc(f.name) + '"' + (ok ? '' : ' disabled') + (ok && f.name === sel ? ' selected' : '') + '>' + (ok ? '🟢 ' : '🔴 ') + esc(f.name) + (ok ? '' : ' — Esgotado') + '</option>'; }).join('') +
+      '</select></label>';
+  };
   window.orderText = function (o) {
     if (o.channel === 'varejo') {
       var R = ['🟠 *T2M SUPLEMENTOS*', '', '🛒 *NOVO PEDIDO DE VAREJO*', '', 'Nome do cliente: ' + o.customer, '', '*Produtos escolhidos:*', ''];
       (o.items || []).forEach(function (i) {
-        R.push('• ' + i.name);
+        R.push('• ' + i.name + (i.flavor ? ' — ' + i.flavor : ''));
         R.push('Quantidade: ' + i.qty + ' | Valor unitário: ' + BRL(i.price) + ' | Subtotal: ' + BRL(i.subtotal));
         R.push('');
       });
@@ -86,7 +99,7 @@
     }
     var L =['🟠 *T2M SUPLEMENTOS ATACADO*', '', '📋 *NOVO PEDIDO*', '', 'Cliente: ' + o.customer, ''];
     (o.items || []).forEach(function (i) {
-      L.push('• ' + i.name);
+      L.push('• ' + i.name + (i.flavor ? ' — ' + i.flavor : ''));
       L.push(i.qty + (i.qty == 1 ? ' unidade' : ' unidades') + ' x ' + BRL(i.price) + ' = ' + BRL(i.subtotal));
       L.push('');
     });
