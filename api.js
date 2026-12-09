@@ -70,7 +70,21 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   };
   window.orderText = function (o) {
-    var L = ['🟠 *T2M SUPLEMENTOS ATACADO*', '', '📋 *NOVO PEDIDO*', '', 'Cliente: ' + o.customer, ''];
+    if (o.channel === 'varejo') {
+      var R = ['🟠 *T2M SUPLEMENTOS*', '', '🛒 *NOVO PEDIDO DE VAREJO*', '', 'Nome do cliente: ' + o.customer, '', '*Produtos escolhidos:*', ''];
+      (o.items || []).forEach(function (i) {
+        R.push('• ' + i.name);
+        R.push('Quantidade: ' + i.qty + ' | Valor unitário: ' + BRL(i.price) + ' | Subtotal: ' + BRL(i.subtotal));
+        R.push('');
+      });
+      R.push('📦 Quantidade total: ' + o.units + (o.units == 1 ? ' unidade' : ' unidades'));
+      R.push('💰 *Valor total do pedido: ' + BRL(o.total) + '*');
+      R.push('');
+      R.push('Aguardando confirmação do atendimento.');
+      R.push('A entrega e o pagamento serão combinados pelo WhatsApp.');
+      return R.join('\n');
+    }
+    var L =['🟠 *T2M SUPLEMENTOS ATACADO*', '', '📋 *NOVO PEDIDO*', '', 'Cliente: ' + o.customer, ''];
     (o.items || []).forEach(function (i) {
       L.push('• ' + i.name);
       L.push(i.qty + (i.qty == 1 ? ' unidade' : ' unidades') + ' x ' + BRL(i.price) + ' = ' + BRL(i.subtotal));

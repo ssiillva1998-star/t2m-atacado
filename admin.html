@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Painel · T2M Atacado</title>
+<title>Painel · T2M Suplementos</title>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -54,7 +54,12 @@ section.on{display:block}
 .prod img,.prod .ni{width:64px;height:64px;border-radius:8px;background:#fff;object-fit:contain}
 .prod .n{font-weight:700;line-height:1.25}
 .prod .m{color:var(--mute);font-size:13px}
-.prod .p{color:var(--or);font-weight:800}
+.prod .p{color:var(--or);font-weight:800;font-size:14px}
+.prod .p s{color:var(--mute);font-weight:600}
+.tag.g{background:#1f1f1f;color:#bbb}.tag.ok{background:#16301f;color:#7ee2a0}
+.ch{display:flex;gap:8px;margin-bottom:12px}.ch .tab{flex:1;height:46px}
+.chtag{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:middle}
+.chtag.varejo{background:#ff6b00;color:#000}.chtag.atacado{background:#fff;color:#000}
 .prod .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 .prod.off{opacity:.55}
 .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#3a1d08;color:#ffb27a;margin-left:6px;vertical-align:middle}
@@ -94,7 +99,7 @@ section.on{display:block}
 
 <div id="vLogin" class="login" hidden>
   <img src="img/logo.webp" alt="T2M Suplementos" width="720" height="323">
-  <h1>Painel do Atacado</h1>
+  <h1>Painel T2M Suplementos</h1>
   <form id="fLogin">
     <label class="f" id="emailRow" hidden><span>E-mail</span><input class="inp" id="lEmail" type="email" autocomplete="username"></label>
     <label class="f"><span>Senha</span><input class="inp" id="lPass" type="password" autocomplete="current-password" required></label>
@@ -104,7 +109,7 @@ section.on{display:block}
 </div>
 
 <div id="vApp" hidden>
-  <div class="top"><div class="wrap"><img src="img/logo.webp" alt="" width="80" height="36"><b>Painel do Atacado</b><a href="./" target="_blank" rel="noopener">Ver catálogo</a><button class="btn sm" id="out">Sair</button></div></div>
+  <div class="top"><div class="wrap"><img src="img/logo.webp" alt="" width="80" height="36"><b>Painel T2M</b><a href="loja/" target="_blank" rel="noopener">Varejo</a><a href="./" target="_blank" rel="noopener">Atacado</a><button class="btn sm" id="out">Sair</button></div></div>
   <div class="wrap">
     <div class="tabs">
       <button class="tab on" data-t="tProd">Produtos</button>
@@ -119,6 +124,7 @@ section.on{display:block}
 
     <section id="tOrd">
       <div class="tools">
+        <div class="ch" style="flex:1 1 100%;margin:0"><button class="tab on" type="button" data-ch="varejo">Pedidos de varejo<span class="badge" id="nV" hidden>0</span></button><button class="tab" type="button" data-ch="atacado">Pedidos de atacado<span class="badge" id="nA" hidden>0</span></button></div>
         <select class="inp" id="of" style="flex:0 1 200px"><option value="novo">Novos (a separar)</option><option value="separado">Separados</option><option value="">Todos</option></select>
         <button class="btn" id="oRef">Atualizar</button>
       </div>
@@ -157,19 +163,27 @@ section.on{display:block}
     </div>
     <label class="f"><span>Nome do produto</span><input class="inp" id="mName" maxlength="120" required></label>
     <label class="f"><span>Descrição curta</span><textarea class="inp" id="mDesc" maxlength="300"></textarea></label>
+    <label class="f"><span>Categoria</span><input class="inp" id="mCat" list="catList" maxlength="40" placeholder="Ex.: Creatina"></label>
     <div class="two">
-      <label class="f"><span>Categoria</span><input class="inp" id="mCat" list="catList" maxlength="40" placeholder="Ex.: Creatina"></label>
-      <label class="f"><span>Preço unitário (R$)</span><input class="inp" id="mPrice" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+      <label class="f"><span>Preço de atacado (R$)</span><input class="inp" id="mPrice" type="number" step="0.01" min="0" inputmode="decimal"></label>
+      <label class="f"><span>Disponível no atacado</span><select class="inp" id="mVis"><option value="1">Sim</option><option value="0">Não</option></select></label>
+    </div>
+    <div class="two">
+      <label class="f"><span>Preço de varejo (R$)</span><input class="inp" id="mRetail" type="number" step="0.01" min="0" inputmode="decimal"></label>
+      <label class="f"><span>Preço promocional de varejo (R$)</span><input class="inp" id="mPromo" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Opcional"></label>
+    </div>
+    <div class="two">
+      <label class="f"><span>Disponível no varejo</span><select class="inp" id="mRVis"><option value="1">Sim</option><option value="0">Não</option></select></label>
+      <label class="chk" style="margin-top:26px"><input type="checkbox" id="mFeat"> Destaque no varejo</label>
     </div>
     <datalist id="catList"></datalist>
-    <label class="chk"><input type="checkbox" id="mVis" checked> Disponível no catálogo</label>
     <div class="msg" id="mMsg"></div>
     <button class="btn or" style="width:100%" id="mSave">Salvar produto</button>
   </form>
 </div></div>
 
-<script src="config.js?v=5"></script>
-<script src="api.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="api.js?v=6"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -214,12 +228,15 @@ function renderProducts() {
   const list = P.filter(p => !q || (p.name + ' ' + p.category).toLowerCase().includes(q));
   $('catList').innerHTML = Array.from(new Set(P.map(p => p.category))).map(c => '<option value="' + esc(c) + '">').join('');
   $('pList').innerHTML = list.length ? list.map(p =>
-    '<div class="prod' + (p.visible ? '' : ' off') + '" data-id="' + p.id + '">' +
+    '<div class="prod' + (p.visible || p.retail_visible ? '' : ' off') + '" data-id="' + p.id + '">' +
     (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="" loading="lazy">' : '<div class="ni"></div>') +
-    '<div><div class="n">' + esc(p.name) + (p.visible ? '' : '<span class="tag">Oculto</span>') + '</div>' +
-    '<div class="m">' + esc(p.category) + '</div><div class="p">' + BRL(p.price) + '</div></div>' +
+    '<div><div class="n">' + esc(p.name) + (p.featured ? '<span class="tag ok">Destaque</span>' : '') + '</div>' +
+    '<div class="m">' + esc(p.category) + '</div>' +
+    '<div class="p">Atacado: ' + (p.price != null ? BRL(p.price) : '—') + (p.visible ? '' : ' <span class="tag g">fora do atacado</span>') + '</div>' +
+    '<div class="p">Varejo: ' + (p.retail_price != null ? (p.promo_price != null ? '<s>' + BRL(p.retail_price) + '</s> ' + BRL(p.promo_price) : BRL(p.retail_price)) : '—') + (p.retail_visible ? '' : ' <span class="tag g">fora do varejo</span>') + '</div></div>' +
     '<div class="acts"><button class="btn sm" data-a="edit">Editar</button>' +
-    '<button class="btn sm" data-a="vis">' + (p.visible ? 'Ocultar' : 'Mostrar') + '</button>' +
+    '<button class="btn sm" data-a="vis">Atacado: ' + (p.visible ? 'Sim' : 'Não') + '</button>' +
+    '<button class="btn sm" data-a="rvis">Varejo: ' + (p.retail_visible ? 'Sim' : 'Não') + '</button>' +
     '<button class="btn sm red" data-a="del">Excluir</button></div></div>').join('')
     : '<div class="empty">' + (P.length ? 'Nenhum produto encontrado.' : 'Nenhum produto ainda. Toque em “+ Novo produto”.') + '</div>';
 }
@@ -230,9 +247,12 @@ $('pList').addEventListener('click', async e => {
   if (b.dataset.a === 'edit') return openModal(p);
   b.disabled = true;
   try {
-    if (b.dataset.a === 'vis') {
-      await guard(() => API.rest('products?id=eq.' + p.id, { method: 'PATCH', body: { visible: !p.visible } }));
-      p.visible = !p.visible;
+    if (b.dataset.a === 'vis' || b.dataset.a === 'rvis') {
+      const k = b.dataset.a === 'vis' ? 'visible' : 'retail_visible';
+      if (!p[k] && k === 'visible' && p.price == null) { alert('Cadastre o preço de atacado antes (botão Editar).'); b.disabled = false; return; }
+      if (!p[k] && k === 'retail_visible' && p.retail_price == null) { alert('Cadastre o preço de varejo antes (botão Editar).'); b.disabled = false; return; }
+      await guard(() => API.rest('products?id=eq.' + p.id, { method: 'PATCH', body: { [k]: !p[k] } }));
+      p[k] = !p[k];
     } else if (b.dataset.a === 'del') {
       if (!confirm('Excluir "' + p.name + '"? Esta ação não pode ser desfeita.')) { b.disabled = false; return; }
       await guard(() => API.rest('products?id=eq.' + p.id, { method: 'DELETE' }));
@@ -248,8 +268,10 @@ function openModal(p) {
   edit = p || null; img = { orig: null, cut: null, out: null };
   $('mTitle').textContent = p ? 'Editar produto' : 'Novo produto';
   $('mName').value = p ? p.name : ''; $('mDesc').value = p ? p.description : '';
-  $('mCat').value = p ? p.category : ''; $('mPrice').value = p ? p.price : '';
-  $('mVis').checked = p ? p.visible : true; $('mFile').value = '';
+  $('mCat').value = p ? p.category : ''; $('mPrice').value = p && p.price != null ? p.price : '';
+  $('mRetail').value = p && p.retail_price != null ? p.retail_price : ''; $('mPromo').value = p && p.promo_price != null ? p.promo_price : '';
+  $('mVis').value = !p || p.visible ? '1' : '0'; $('mRVis').value = !p || p.retail_visible ? '1' : '0';
+  $('mFeat').checked = !!(p && p.featured); $('mFile').value = '';
   $('mPrev').innerHTML = p && p.image_url ? '<img src="' + esc(p.image_url) + '" alt="">' : 'Sem foto';
   $('mMsg').textContent = ''; $('mMsg').className = 'msg';
   $('mImgMsg').textContent = 'A foto é recortada, centralizada e comprimida automaticamente.';
@@ -332,11 +354,17 @@ $('fProd').addEventListener('submit', async e => {
   e.preventDefault(); if (imgBusy) return;
   const m = $('mMsg'); m.className = 'msg'; m.textContent = 'Salvando...'; $('mSave').disabled = true;
   try {
+    const num = id => { const v = $(id).value.trim().replace(',', '.'); return v === '' ? null : Math.round(parseFloat(v) * 100) / 100; };
     const data = {
-      name: $('mName').value.trim(), description: $('mDesc').value.trim(),
-      category: $('mCat').value.trim() || 'Outros', price: Math.round(parseFloat($('mPrice').value) * 100) / 100, visible: $('mVis').checked
+      name: $('mName').value.trim(), description: $('mDesc').value.trim(), category: $('mCat').value.trim() || 'Outros',
+      price: num('mPrice'), retail_price: num('mRetail'), promo_price: num('mPromo'),
+      visible: $('mVis').value === '1', retail_visible: $('mRVis').value === '1', featured: $('mFeat').checked
     };
-    if (!data.name || !(data.price >= 0)) throw new Error('Preencha nome e preço.');
+    if (!data.name) throw new Error('Preencha o nome do produto.');
+    for (const k of ['price', 'retail_price', 'promo_price']) if (data[k] !== null && !(data[k] >= 0)) throw new Error('Preço inválido.');
+    if (data.visible && data.price === null) throw new Error('Informe o preço de atacado ou marque "Disponível no atacado: Não".');
+    if (data.retail_visible && data.retail_price === null) throw new Error('Informe o preço de varejo ou marque "Disponível no varejo: Não".');
+    if (data.promo_price !== null && (data.retail_price === null || data.promo_price >= data.retail_price)) throw new Error('O preço promocional precisa ser menor que o preço de varejo.');
     const old = edit && edit.image_url;
     if (img.out) {
       const ext = img.out.type === 'image/webp' ? 'webp' : 'jpg';
@@ -354,23 +382,31 @@ $('fProd').addEventListener('submit', async e => {
 async function loadOrders() {
   try {
     O = await guard(() => API.rest('orders?select=*&order=created_at.desc&limit=300'));
-    const n = O.filter(o => o.status === 'novo').length;
-    $('nNew').hidden = !n; $('nNew').textContent = n;
-    renderOrders();
+    badges(); renderOrders();
   } catch (err) { $('oList').innerHTML = '<div class="empty">Erro: ' + esc(err.message) + '</div>'; }
 }
 const fmtDate = s => new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+let CH = 'varejo';
+function badges() {
+  const nv = O.filter(o => o.status === 'novo' && o.channel === 'varejo').length, na = O.filter(o => o.status === 'novo' && o.channel !== 'varejo').length;
+  $('nNew').hidden = !(nv + na); $('nNew').textContent = nv + na;
+  $('nV').hidden = !nv; $('nV').textContent = nv; $('nA').hidden = !na; $('nA').textContent = na;
+}
+document.querySelector('.ch').addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]'); if (!b) return; CH = b.dataset.ch;
+  document.querySelectorAll('.ch .tab').forEach(t => t.classList.toggle('on', t === b)); renderOrders();
+});
 function renderOrders() {
-  const f = $('of').value, list = O.filter(o => !f || o.status === f);
+  const f = $('of').value, list = O.filter(o => (o.channel === 'varejo' ? 'varejo' : 'atacado') === CH && (!f || o.status === f));
   $('oList').innerHTML = list.length ? list.map(o =>
     '<div class="ord' + (o.status === 'separado' ? ' sep' : '') + '" data-id="' + o.id + '">' +
-    '<h3><span>' + esc(o.customer) + '</span><span class="st">' + (o.status === 'separado' ? 'Separado' : 'Novo') + '</span></h3>' +
+    '<h3><span><span class="chtag ' + (o.channel === 'varejo' ? 'varejo">VAREJO' : 'atacado">ATACADO') + '</span>' + esc(o.customer) + '</span><span class="st">' + (o.status === 'separado' ? 'Separado' : 'Novo') + '</span></h3>' +
     '<div class="d">Pedido #' + o.id + ' · ' + fmtDate(o.created_at) + '</div><ul>' +
     (o.items || []).map(i => '<li>' + esc(i.name) + '<span>' + i.qty + ' un × ' + BRL(i.price) + ' = ' + BRL(i.subtotal) + '</span></li>').join('') +
     '</ul><div class="tt"><span>' + o.total_units + ' unidades</span><b>' + BRL(o.total) + '</b></div>' +
     '<div class="tools" style="margin:0"><button class="btn sm or" data-a="st">' + (o.status === 'separado' ? 'Voltar para novo' : '✔ Marcar como separado') + '</button>' +
     '<button class="btn sm" data-a="cp">Copiar pedido</button></div></div>').join('')
-    : '<div class="empty">Nenhum pedido aqui.</div>';
+    : '<div class="empty">Nenhum pedido de ' + CH + ' aqui.</div>';
 }
 $('of').addEventListener('change', renderOrders);
 $('oRef').addEventListener('click', loadOrders);
@@ -378,7 +414,7 @@ $('oList').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const o = O.find(x => String(x.id) === b.closest('.ord').dataset.id);
   if (b.dataset.a === 'cp') {
-    const t = orderText({ customer: o.customer, items: o.items, units: o.total_units, total: o.total }) + '\n\nPedido #' + o.id + ' · ' + fmtDate(o.created_at);
+    const t = orderText({ channel: o.channel, customer: o.customer, items: o.items, units: o.total_units, total: o.total }) + '\n\nPedido #' + o.id + ' · ' + fmtDate(o.created_at);
     try { await navigator.clipboard.writeText(t); }
     catch (x) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     b.textContent = '✔ Copiado'; setTimeout(() => b.textContent = 'Copiar pedido', 1500); return;
@@ -387,7 +423,7 @@ $('oList').addEventListener('click', async e => {
   try {
     const st = o.status === 'separado' ? 'novo' : 'separado';
     await guard(() => API.rest('orders?id=eq.' + o.id, { method: 'PATCH', body: { status: st } }));
-    o.status = st; const n = O.filter(x => x.status === 'novo').length; $('nNew').hidden = !n; $('nNew').textContent = n;
+    o.status = st; badges();
     renderOrders();
   } catch (err) { alert('Erro: ' + err.message); b.disabled = false; }
 });
