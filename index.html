@@ -144,8 +144,8 @@ button{cursor:pointer}
 </section>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=4"></script>
-<script src="api.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="api.js?v=5"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -319,6 +319,7 @@ async function load() {
 try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c) { S = c.S || S; P = c.P || []; show(); } } catch (e) {}
 renderBar();
 load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 }
 </script>
 </body>

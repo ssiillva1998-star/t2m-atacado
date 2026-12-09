@@ -54,7 +54,7 @@
     logout: function () { saveSess(null); },
     upload: async function (name, blob) {
       await call('/storage/v1/object/produtos/' + name, {
-        method: 'POST', body: blob, headers: { 'Content-Type': blob.type || 'image/webp', 'x-upsert': 'true', 'cache-control': '31536000' }
+        method: 'POST', body: blob, headers: { 'Content-Type': blob.type || 'image/webp', 'cache-control': '31536000' }
       });
       return base + '/storage/v1/object/public/produtos/' + name;
     },

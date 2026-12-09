@@ -92,6 +92,8 @@ grant execute on function public.place_order(text, jsonb) to anon, authenticated
 -- ===== Fotos (Storage) =====
 insert into storage.buckets (id, name, public) values ('produtos', 'produtos', true)
   on conflict (id) do update set public = true;
+drop policy if exists produtos_admin_select on storage.objects;
+create policy produtos_admin_select on storage.objects for select to authenticated using (bucket_id = 'produtos' and public.is_admin());
 drop policy if exists produtos_admin_insert on storage.objects;
 create policy produtos_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'produtos' and public.is_admin());
 drop policy if exists produtos_admin_update on storage.objects;
