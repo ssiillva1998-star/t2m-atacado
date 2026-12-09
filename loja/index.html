@@ -73,6 +73,26 @@ h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .ph{position:relative;background:#fff;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
 .ph img{width:100%;height:100%;object-fit:contain;display:block}
+.ph{cursor:zoom-in}
+.sl{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.sl::-webkit-scrollbar{display:none}
+.sl img{flex:0 0 100%;scroll-snap-align:center}
+.dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:#cfcfcf}
+.dots i.on{background:var(--or);width:16px;border-radius:4px}
+.lb{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
+.lb.show{display:flex}
+.lbh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;color:#fff;gap:10px}
+.lbh b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lbs::-webkit-scrollbar{display:none}
+.lz{flex:0 0 100%;scroll-snap-align:center;overflow:auto;display:flex;background:#fff;-webkit-overflow-scrolling:touch}
+.lz img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.lz.z img{max-width:none;max-height:none;width:250%;cursor:zoom-out}
+.lbf{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.lbf .dots{position:static;pointer-events:auto}
+.lbf .dots i{width:9px;height:9px}.lbf .dots i.on{width:20px}
+.zb{width:44px;height:44px;border-radius:10px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:22px;font-weight:800}
 .ph .no{color:#bbb;font:700 13px var(--cond);letter-spacing:1px}
 .off{position:absolute;top:8px;left:8px;background:var(--or);color:#000;font:800 15px/1 var(--cond);padding:5px 8px 3px;border-radius:6px}
 .bd{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -156,13 +176,18 @@ h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   <div class="df" id="foot"></div>
 </section>
 <div class="toast" id="toast"></div>
+<div class="lb" id="lb" role="dialog" aria-label="Fotos do produto">
+  <div class="lbh"><b id="lbT"></b><span id="lbN" style="font-size:13px;color:#bbb;white-space:nowrap"></span><button class="x" id="lbX" type="button" aria-label="Fechar">×</button></div>
+  <div class="lbs" id="lbS"></div>
+  <div class="lbf"><button class="zb" id="lbOut" type="button" aria-label="Diminuir zoom">−</button><div class="dots" id="lbD"></div><button class="zb" id="lbIn" type="button" aria-label="Aumentar zoom">+</button></div>
+</div>
 
-<script src="../config.js?v=6"></script>
-<script src="../api.js?v=6"></script>
+<script src="../config.js?v=7"></script>
+<script src="../api.js?v=7"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const CACHE = 't2m_loja_v1', CART = 't2m_loja_cart_v1';
+const CACHE = 't2m_loja_v2', CART = 't2m_loja_cart_v1';
 let S = { whatsapp: '' }, P = [], cat = 'Todos', q = '', cart = {}, busy = false;
 const pick = {};
 try { cart = JSON.parse(localStorage.getItem(CART) || '{}') || {}; } catch (e) {}
@@ -177,7 +202,7 @@ function cardHTML(p) {
   const promo = p.promo_price != null, inCart = cart[p.id] || 0, v = pick[p.id] || 1;
   const pct = promo ? Math.round((1 - p.promo_price / p.retail_price) * 100) : 0;
   return '<article class="card" data-id="' + esc(p.id) + '">' +
-    '<div class="ph">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" width="600" height="600">' : '<span class="no">SEM FOTO</span>') +
+    '<div class="ph" data-a="ph">' + photos(p) +
     (promo && pct > 0 ? '<span class="off">-' + pct + '%</span>' : '') + '</div>' +
     '<div class="bd"><h3 class="nm">' + esc(p.name) + '</h3>' +
     (p.description ? '<p class="ds">' + esc(p.description) + '</p>' : '') +
@@ -185,6 +210,14 @@ function cardHTML(p) {
     '<div class="qty"><button type="button" data-a="dec" aria-label="Diminuir">−</button><input type="number" inputmode="numeric" min="1" value="' + v + '" data-a="pick" aria-label="Quantidade"><button type="button" data-a="inc" aria-label="Aumentar">+</button></div>' +
     '<button type="button" class="add" data-a="add">Adicionar ao carrinho</button>' +
     '<div class="inc">' + (inCart ? 'No carrinho: ' + inCart : '') + '</div></div></article>';
+}
+const imgsOf = p => (p.images && p.images.length ? p.images : (p.image_url ? [{ thumb: p.image_url, full: p.image_url }] : [])).filter(i => i && /^https:\/\//.test(i.thumb || ''));
+function photos(p) {
+  const im = imgsOf(p);
+  if (!im.length) return '<span class="no">SEM FOTO</span>';
+  if (im.length === 1) return '<img src="' + esc(im[0].thumb) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" width="600" height="600">';
+  return '<div class="sl">' + im.map((x, i) => '<img ' + (i ? 'data-src' : 'src') + '="' + esc(x.thumb) + '" alt="' + esc(p.name) + ' – foto ' + (i + 1) + '" loading="lazy" decoding="async" width="600" height="600">').join('') + '</div>' +
+    '<div class="dots">' + im.map((x, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>';
 }
 const section = (title, list) => '<section class="sec"><h2>' + title + '</h2><div class="grid">' + list.map(cardHTML).join('') + '</div></section>';
 
@@ -237,6 +270,7 @@ function closeCart() { $('ov').classList.remove('show'); $('drawer').classList.r
 
 $('main').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.a === 'ph') { const p = byId(b.closest('.card').dataset.id), sl = b.querySelector('.sl'); if (p && imgsOf(p).length) openLb(p, sl ? Math.round(sl.scrollLeft / sl.clientWidth) : 0); return; }
   const card = b.closest('.card'), id = card.dataset.id, inp = card.querySelector('input');
   let v = Math.max(1, parseInt(inp.value, 10) || 1);
   if (b.dataset.a === 'inc') v++;
@@ -287,6 +321,52 @@ $('foot').addEventListener('click', async e => {
     busy = false; renderCart(err.message || 'Não foi possível enviar. Tente novamente.');
     if (/disponível/.test(err.message || '')) load();
   }
+});
+
+// Fotos extras só carregam quando o cliente desliza; indicadores acompanham.
+const loadNear = (sl, i) => [i - 1, i, i + 1].forEach(k => { const im = sl.children[k]; if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } });
+document.addEventListener('scroll', e => {
+  const sl = e.target; if (!(sl instanceof Element)) return;
+  if (sl.classList.contains('sl')) {
+    const i = Math.round(sl.scrollLeft / sl.clientWidth); loadNear(sl, i);
+    sl.parentElement.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  } else if (sl.id === 'lbS') lbSync();
+}, true);
+document.addEventListener('touchstart', e => { const sl = e.target.closest && e.target.closest('.sl'); if (sl) loadNear(sl, Math.round(sl.scrollLeft / sl.clientWidth)); }, { passive: true, capture: true });
+
+let LB = null;
+function openLb(p, start) {
+  const im = imgsOf(p); LB = { n: im.length };
+  $('lbT').textContent = p.name;
+  $('lbS').innerHTML = im.map((x, i) => '<div class="lz"><img data-src="' + esc(x.full || x.thumb) + '" alt="' + esc(p.name) + ' – foto ' + (i + 1) + '"></div>').join('');
+  $('lbD').innerHTML = im.length > 1 ? im.map(() => '<i></i>').join('') : '';
+  $('lb').classList.add('show'); document.body.style.overflow = 'hidden';
+  const s = $('lbS'); s.scrollLeft = start * s.clientWidth; lbSync();
+}
+function lbSync() {
+  const s = $('lbS'); if (!LB) return; const i = Math.round(s.scrollLeft / Math.max(1, s.clientWidth));
+  [i - 1, i, i + 1].forEach(k => { const z = s.children[k], im = z && z.querySelector('img'); if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } });
+  $('lbN').textContent = LB.n > 1 ? (i + 1) + ' / ' + LB.n : '';
+  $('lbD').querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
+  LB.i = i;
+}
+function closeLb() { $('lb').classList.remove('show'); document.body.style.overflow = ''; $('lbS').innerHTML = ''; LB = null; }
+function zoom(z, on, cx, cy) {
+  if (!z) return; const was = z.classList.contains('z'); on = on == null ? !was : on; if (on === was) return;
+  const im = z.querySelector('img'), r = im.getBoundingClientRect(), fx = cx == null ? .5 : (cx - r.left) / r.width, fy = cy == null ? .5 : (cy - r.top) / r.height;
+  z.classList.toggle('z', on);
+  if (on) { z.scrollLeft = Math.max(0, im.offsetWidth * fx - z.clientWidth / 2); z.scrollTop = Math.max(0, im.offsetHeight * fy - z.clientHeight / 2); }
+  $('lbS').style.overflowX = on ? 'hidden' : 'auto';
+}
+const curZ = () => LB && $('lbS').children[LB.i];
+$('lbS').addEventListener('click', e => { const z = e.target.closest('.lz'); if (z && e.target.tagName === 'IMG') zoom(z, null, e.clientX, e.clientY); });
+$('lbIn').addEventListener('click', () => zoom(curZ(), true));
+$('lbOut').addEventListener('click', () => zoom(curZ(), false));
+$('lbX').addEventListener('click', closeLb);
+document.addEventListener('keydown', e => {
+  if (!LB) return; const s = $('lbS');
+  if (e.key === 'Escape') closeLb();
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { zoom(curZ(), false); s.scrollTo({ left: (LB.i + (e.key === 'ArrowRight' ? 1 : -1)) * s.clientWidth }); }
 });
 
 function show() { renderCats(); renderMain(); renderBar(); }
