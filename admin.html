@@ -289,9 +289,9 @@ async function shrink(file, max) {
 }
 let bgLib = null;
 async function removeBg(blob, onProg) {
-  if (!bgLib) bgLib = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+  if (!bgLib) bgLib = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.6.0/+esm');
   const fn = bgLib.removeBackground || (bgLib.default && bgLib.default.removeBackground) || bgLib.default;
-  return fn(blob, { output: { format: 'image/png' }, progress: (k, cur, tot) => onProg && tot && onProg(k, cur / tot) });
+  return fn(blob, { output: { format: 'image/png' }, progress: (k, cur, tot) => { if (onProg && tot) onProg(k, cur / tot); } });
 }
 async function processPhoto() {
   if (!img.orig) return;
