@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel · T2M Atacado</title>
+<meta name="theme-color" content="#0a0a0a">
+<style>
+:root{--bg:#0a0a0a;--panel:#151515;--line:#262626;--mute:#a3a3a3;--or:#ff6b00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid #333;background:#1c1c1c;font-weight:700;white-space:nowrap}
+.btn.or{background:var(--or);border-color:var(--or);color:#000}
+.btn.sm{height:36px;padding:0 12px;font-size:13.5px}
+.btn.red{color:#ff8a8a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.inp{width:100%;height:46px;border-radius:10px;border:1px solid #333;background:#0b0b0b;padding:0 12px;font-size:16px}
+textarea.inp{height:80px;padding:10px 12px;resize:vertical}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:4px}
+.msg{font-size:14px;margin:8px 0;min-height:20px}
+.msg.err{color:#ff8a8a}.msg.ok{color:#7ee2a0}
+/* login */
+.login{max-width:380px;margin:12vh auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.login img{display:block;width:220px;max-width:100%;margin:0 auto 14px}
+.login h1{font-size:20px;text-align:center;margin:0 0 18px}
+/* topo */
+.top{position:sticky;top:0;z-index:10;background:#000;border-bottom:3px solid var(--or)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.top img{height:36px;width:auto}
+.top b{font-size:15px;flex:1}
+.top a{color:var(--or);font-size:13px;font-weight:700;text-decoration:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
+.tab{flex:none;height:40px;padding:0 14px;border-radius:999px;border:1px solid #333;background:#111;font-weight:700}
+.tab.on{background:var(--or);border-color:var(--or);color:#000}
+.badge{background:#000;color:var(--or);border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.tab:not(.on) .badge{background:var(--or);color:#000}
+section{display:none;padding:14px 0 60px}
+section.on{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools .inp{flex:1 1 200px;height:44px}
+/* produtos */
+.prod{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.prod img,.prod .ni{width:64px;height:64px;border-radius:8px;background:#fff;object-fit:contain}
+.prod .n{font-weight:700;line-height:1.25}
+.prod .m{color:var(--mute);font-size:13px}
+.prod .p{color:var(--or);font-weight:800}
+.prod .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.prod.off{opacity:.55}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#3a1d08;color:#ffb27a;margin-left:6px;vertical-align:middle}
+/* pedidos */
+.ord{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--or);border-radius:12px;padding:14px;margin-bottom:10px}
+.ord.sep{border-left-color:#3a3a3a;opacity:.75}
+.ord h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ord .d{color:var(--mute);font-size:13px;margin:2px 0 8px}
+.ord ul{margin:0 0 8px;padding-left:18px}
+.ord li{margin:3px 0}
+.ord li span{color:var(--mute);font-size:13.5px;display:block}
+.ord .tt{display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:8px;margin-bottom:10px}
+.ord .tt b{color:var(--or);font-size:18px}
+.st{font-size:12px;padding:2px 10px;border-radius:999px;font-weight:800;background:var(--or);color:#000;height:fit-content}
+.ord.sep .st{background:#333;color:#ccc}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:30;display:none;overflow-y:auto;padding:16px}
+.ov.show{display:block}
+.modal{max-width:560px;margin:0 auto;background:#111;border:1px solid #2a2a2a;border-top:3px solid var(--or);border-radius:14px;padding:16px}
+.modal h2{margin:0 0 14px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.photo{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:start;margin-bottom:14px}
+.prev{width:140px;height:140px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#999;font-size:12px;text-align:center}
+.prev img{width:100%;height:100%;object-fit:contain}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--or)}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.photo{grid-template-columns:110px 1fr}.prev{width:110px;height:110px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:560px}
+.logoPrev{background:#000;border-radius:10px;padding:10px;margin-bottom:10px;text-align:center}
+.logoPrev img{max-width:100%;max-height:120px}
+</style>
+</head>
+<body>
+
+<div id="vLogin" class="login" hidden>
+  <img src="img/logo.webp" alt="T2M Suplementos" width="720" height="323">
+  <h1>Painel do Atacado</h1>
+  <form id="fLogin">
+    <label class="f" id="emailRow" hidden><span>E-mail</span><input class="inp" id="lEmail" type="email" autocomplete="username"></label>
+    <label class="f"><span>Senha</span><input class="inp" id="lPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn or" style="width:100%" id="lBtn">Entrar</button>
+    <div class="msg err" id="lMsg"></div>
+  </form>
+</div>
+
+<div id="vApp" hidden>
+  <div class="top"><div class="wrap"><img src="img/logo.webp" alt="" width="80" height="36"><b>Painel do Atacado</b><a href="./" target="_blank" rel="noopener">Ver catálogo</a><button class="btn sm" id="out">Sair</button></div></div>
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab on" data-t="tProd">Produtos</button>
+      <button class="tab" data-t="tOrd">Pedidos Recebidos<span class="badge" id="nNew" hidden>0</span></button>
+      <button class="tab" data-t="tSet">Configurações</button>
+    </div>
+
+    <section id="tProd" class="on">
+      <div class="tools"><input class="inp" id="pq" type="search" placeholder="Buscar produto..."><button class="btn or" id="newP">+ Novo produto</button></div>
+      <div id="pList"><div class="empty">Carregando...</div></div>
+    </section>
+
+    <section id="tOrd">
+      <div class="tools">
+        <select class="inp" id="of" style="flex:0 1 200px"><option value="novo">Novos (a separar)</option><option value="separado">Separados</option><option value="">Todos</option></select>
+        <button class="btn" id="oRef">Atualizar</button>
+      </div>
+      <div id="oList"><div class="empty">Carregando...</div></div>
+    </section>
+
+    <section id="tSet">
+      <form class="card" id="fSet">
+        <div class="logoPrev"><img id="sLogo" src="img/logo.webp" alt="Logo do banner"></div>
+        <div class="tools"><span class="btn sm file">Trocar imagem do banner<input type="file" id="sLogoFile" accept="image/*"></span><button type="button" class="btn sm" id="sLogoReset">Usar logo padrão</button></div>
+        <label class="f"><span>Título (texto alternativo da logo)</span><input class="inp" id="sTitle" maxlength="60"></label>
+        <label class="f"><span>Faixa laranja</span><input class="inp" id="sSub" maxlength="30"></label>
+        <label class="f"><span>Localização</span><input class="inp" id="sLoc" maxlength="80"></label>
+        <div class="two">
+          <label class="f"><span>Pedido mínimo (R$)</span><input class="inp" id="sMin" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label class="f"><span>WhatsApp da loja</span><input class="inp" id="sWa" inputmode="tel" placeholder="5598900000000"></label>
+        </div>
+        <div class="hint">WhatsApp com código do país e DDD, só números. Ex.: 5598912345678</div>
+        <div class="msg" id="sMsg"></div>
+        <button class="btn or" id="sBtn">Salvar configurações</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div class="ov" id="ov"><div class="modal">
+  <h2><span id="mTitle">Novo produto</span><button class="btn sm" type="button" id="mClose">Fechar</button></h2>
+  <form id="fProd">
+    <div class="photo">
+      <div class="prev" id="mPrev">Sem foto</div>
+      <div>
+        <span class="btn file">📷 Escolher foto<input type="file" id="mFile" accept="image/*"></span>
+        <label class="chk"><input type="checkbox" id="mBg" checked> Remover fundo (fundo branco)</label>
+        <div class="hint" id="mImgMsg">A foto é recortada, centralizada e comprimida automaticamente.</div>
+      </div>
+    </div>
+    <label class="f"><span>Nome do produto</span><input class="inp" id="mName" maxlength="120" required></label>
+    <label class="f"><span>Descrição curta</span><textarea class="inp" id="mDesc" maxlength="300"></textarea></label>
+    <div class="two">
+      <label class="f"><span>Categoria</span><input class="inp" id="mCat" list="catList" maxlength="40" placeholder="Ex.: Creatina"></label>
+      <label class="f"><span>Preço unitário (R$)</span><input class="inp" id="mPrice" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+    </div>
+    <datalist id="catList"></datalist>
+    <label class="chk"><input type="checkbox" id="mVis" checked> Disponível no catálogo</label>
+    <div class="msg" id="mMsg"></div>
+    <button class="btn or" style="width:100%" id="mSave">Salvar produto</button>
+  </form>
+</div></div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const C = window.T2M_CONFIG;
+let P = [], O = [], S = null, edit = null, img = { orig: null, cut: null, out: null }, imgBusy = false;
+
+/* ---------- login ---------- */
+function view() {
+  const logged = !!(API.session && API.session.access_token);
+  $('vLogin').hidden = logged; $('vApp').hidden = !logged;
+  if (logged) { loadProducts(); loadOrders(); loadSettings(); }
+}
+const hasEmail = C.adminEmail && C.adminEmail.indexOf('@') > 0;
+$('emailRow').hidden = hasEmail;
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault(); $('lMsg').textContent = ''; $('lBtn').disabled = true;
+  try { await API.login(hasEmail ? C.adminEmail : $('lEmail').value.trim(), $('lPass').value); $('lPass').value = ''; view(); }
+  catch (err) { $('lMsg').textContent = /invalid/i.test(err.message) ? 'Senha incorreta.' : err.message; }
+  $('lBtn').disabled = false;
+});
+$('out').addEventListener('click', () => { API.logout(); view(); });
+async function guard(fn) {
+  try { return await fn(); }
+  catch (err) { if (err.status === 401 || /expirada|JWT/i.test(err.message)) { API.logout(); view(); } throw err; }
+}
+
+/* ---------- abas ---------- */
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  if (b.dataset.t === 'tOrd') loadOrders();
+});
+
+/* ---------- produtos ---------- */
+async function loadProducts() {
+  try { P = await guard(() => API.rest('products?select=*&order=category.asc,name.asc')); renderProducts(); }
+  catch (err) { $('pList').innerHTML = '<div class="empty">Erro: ' + esc(err.message) + '</div>'; }
+}
+function renderProducts() {
+  const q = $('pq').value.toLowerCase();
+  const list = P.filter(p => !q || (p.name + ' ' + p.category).toLowerCase().includes(q));
+  $('catList').innerHTML = Array.from(new Set(P.map(p => p.category))).map(c => '<option value="' + esc(c) + '">').join('');
+  $('pList').innerHTML = list.length ? list.map(p =>
+    '<div class="prod' + (p.visible ? '' : ' off') + '" data-id="' + p.id + '">' +
+    (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="" loading="lazy">' : '<div class="ni"></div>') +
+    '<div><div class="n">' + esc(p.name) + (p.visible ? '' : '<span class="tag">Oculto</span>') + '</div>' +
+    '<div class="m">' + esc(p.category) + '</div><div class="p">' + BRL(p.price) + '</div></div>' +
+    '<div class="acts"><button class="btn sm" data-a="edit">Editar</button>' +
+    '<button class="btn sm" data-a="vis">' + (p.visible ? 'Ocultar' : 'Mostrar') + '</button>' +
+    '<button class="btn sm red" data-a="del">Excluir</button></div></div>').join('')
+    : '<div class="empty">' + (P.length ? 'Nenhum produto encontrado.' : 'Nenhum produto ainda. Toque em “+ Novo produto”.') + '</div>';
+}
+$('pq').addEventListener('input', renderProducts);
+$('pList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const p = P.find(x => String(x.id) === b.closest('.prod').dataset.id);
+  if (b.dataset.a === 'edit') return openModal(p);
+  b.disabled = true;
+  try {
+    if (b.dataset.a === 'vis') {
+      await guard(() => API.rest('products?id=eq.' + p.id, { method: 'PATCH', body: { visible: !p.visible } }));
+      p.visible = !p.visible;
+    } else if (b.dataset.a === 'del') {
+      if (!confirm('Excluir "' + p.name + '"? Esta ação não pode ser desfeita.')) { b.disabled = false; return; }
+      await guard(() => API.rest('products?id=eq.' + p.id, { method: 'DELETE' }));
+      API.removeFile(p.image_url);
+      P = P.filter(x => x !== p);
+    }
+    renderProducts();
+  } catch (err) { alert('Erro: ' + err.message); b.disabled = false; }
+});
+
+/* ---------- formulário de produto ---------- */
+function openModal(p) {
+  edit = p || null; img = { orig: null, cut: null, out: null };
+  $('mTitle').textContent = p ? 'Editar produto' : 'Novo produto';
+  $('mName').value = p ? p.name : ''; $('mDesc').value = p ? p.description : '';
+  $('mCat').value = p ? p.category : ''; $('mPrice').value = p ? p.price : '';
+  $('mVis').checked = p ? p.visible : true; $('mFile').value = '';
+  $('mPrev').innerHTML = p && p.image_url ? '<img src="' + esc(p.image_url) + '" alt="">' : 'Sem foto';
+  $('mMsg').textContent = ''; $('mMsg').className = 'msg';
+  $('mImgMsg').textContent = 'A foto é recortada, centralizada e comprimida automaticamente.';
+  $('ov').classList.add('show'); document.body.style.overflow = 'hidden';
+}
+function closeModal() { $('ov').classList.remove('show'); document.body.style.overflow = ''; }
+$('newP').addEventListener('click', () => openModal(null));
+$('mClose').addEventListener('click', closeModal);
+
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Imagem inválida')); i.src = src; });
+const toBlob = (cv, type, q) => new Promise(ok => cv.toBlob(ok, type, q));
+async function encode(cv) {
+  let b = await toBlob(cv, 'image/webp', 0.82);
+  if (!b || b.type !== 'image/webp') b = await toBlob(cv, 'image/jpeg', 0.85);
+  return b;
+}
+// Coloca a imagem centralizada num quadrado branco 800x800 (sem distorcer).
+async function compose(blob, trim) {
+  const url = URL.createObjectURL(blob), im = await loadImg(url); URL.revokeObjectURL(url);
+  let sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight;
+  if (trim) { // recorta a área transparente ao redor do produto
+    const t = document.createElement('canvas'); t.width = sw; t.height = sh;
+    const c = t.getContext('2d'); c.drawImage(im, 0, 0);
+    const d = c.getImageData(0, 0, sw, sh).data; let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) if (d[(y * sw + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 > x0 && y1 > y0) { sx = x0; sy = y0; sw = x1 - x0 + 1; sh = y1 - y0 + 1; }
+  }
+  const N = 800, box = trim ? N * 0.86 : N, k = Math.min(box / sw, box / sh, trim ? 4 : 1e9);
+  const w = sw * k, h = sh * k, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, N, N);
+  c.imageSmoothingQuality = 'high'; c.drawImage(im, sx, sy, sw, sh, (N - w) / 2, (N - h) / 2, w, h);
+  return encode(cv);
+}
+// Reduz a foto antes da remoção de fundo (mais rápido no celular).
+async function shrink(file, max) {
+  const url = URL.createObjectURL(file), im = await loadImg(url); URL.revokeObjectURL(url);
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+  cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+  return toBlob(cv, 'image/png');
+}
+let bgLib = null;
+async function removeBg(blob, onProg) {
+  if (!bgLib) bgLib = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+  const fn = bgLib.removeBackground || (bgLib.default && bgLib.default.removeBackground) || bgLib.default;
+  return fn(blob, { output: { format: 'image/png' }, progress: (k, cur, tot) => onProg && tot && onProg(k, cur / tot) });
+}
+async function processPhoto() {
+  if (!img.orig) return;
+  imgBusy = true; $('mSave').disabled = true;
+  const show = b => { const u = URL.createObjectURL(b); $('mPrev').innerHTML = '<img src="' + u + '" alt="">'; };
+  try {
+    if ($('mBg').checked) {
+      if (!img.cut) {
+        $('mImgMsg').textContent = 'Removendo o fundo... (na 1ª vez baixa a ferramenta, pode levar até 1 minuto)';
+        const cut = await removeBg(img.orig, (k, f) => { if (/fetch/.test(k)) $('mImgMsg').textContent = 'Baixando ferramenta de recorte... ' + Math.round(f * 100) + '%'; else $('mImgMsg').textContent = 'Removendo o fundo...'; });
+        img.cut = await compose(cut, true);
+      }
+      img.out = img.cut; $('mImgMsg').textContent = '✔ Fundo removido. Confira a prévia. Se não ficar bom, desmarque a opção.';
+    } else {
+      img.out = await compose(img.orig, false); $('mImgMsg').textContent = '✔ Foto original sobre fundo branco.';
+    }
+    show(img.out);
+  } catch (err) {
+    console.error(err);
+    img.out = await compose(img.orig, false); show(img.out);
+    $('mBg').checked = false;
+    $('mImgMsg').textContent = 'Não foi possível remover o fundo neste aparelho. A foto original será usada sobre fundo branco.';
+  }
+  imgBusy = false; $('mSave').disabled = false;
+}
+$('mFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { img = { orig: await shrink(f, 1280), cut: null, out: null }; processPhoto(); }
+  catch (err) { $('mImgMsg').textContent = 'Não consegui abrir esta imagem. Tente outra (JPG ou PNG).'; }
+});
+$('mBg').addEventListener('change', processPhoto);
+
+$('fProd').addEventListener('submit', async e => {
+  e.preventDefault(); if (imgBusy) return;
+  const m = $('mMsg'); m.className = 'msg'; m.textContent = 'Salvando...'; $('mSave').disabled = true;
+  try {
+    const data = {
+      name: $('mName').value.trim(), description: $('mDesc').value.trim(),
+      category: $('mCat').value.trim() || 'Outros', price: Math.round(parseFloat($('mPrice').value) * 100) / 100, visible: $('mVis').checked
+    };
+    if (!data.name || !(data.price >= 0)) throw new Error('Preencha nome e preço.');
+    const old = edit && edit.image_url;
+    if (img.out) {
+      const ext = img.out.type === 'image/webp' ? 'webp' : 'jpg';
+      data.image_url = await guard(() => API.upload(Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext, img.out));
+    }
+    if (edit) await guard(() => API.rest('products?id=eq.' + edit.id, { method: 'PATCH', body: data }));
+    else await guard(() => API.rest('products', { method: 'POST', body: data }));
+    if (img.out && old) API.removeFile(old);
+    closeModal(); loadProducts();
+  } catch (err) { m.className = 'msg err'; m.textContent = 'Erro: ' + err.message; }
+  $('mSave').disabled = false;
+});
+
+/* ---------- pedidos ---------- */
+async function loadOrders() {
+  try {
+    O = await guard(() => API.rest('orders?select=*&order=created_at.desc&limit=300'));
+    const n = O.filter(o => o.status === 'novo').length;
+    $('nNew').hidden = !n; $('nNew').textContent = n;
+    renderOrders();
+  } catch (err) { $('oList').innerHTML = '<div class="empty">Erro: ' + esc(err.message) + '</div>'; }
+}
+const fmtDate = s => new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+function renderOrders() {
+  const f = $('of').value, list = O.filter(o => !f || o.status === f);
+  $('oList').innerHTML = list.length ? list.map(o =>
+    '<div class="ord' + (o.status === 'separado' ? ' sep' : '') + '" data-id="' + o.id + '">' +
+    '<h3><span>' + esc(o.customer) + '</span><span class="st">' + (o.status === 'separado' ? 'Separado' : 'Novo') + '</span></h3>' +
+    '<div class="d">Pedido #' + o.id + ' · ' + fmtDate(o.created_at) + '</div><ul>' +
+    (o.items || []).map(i => '<li>' + esc(i.name) + '<span>' + i.qty + ' un × ' + BRL(i.price) + ' = ' + BRL(i.subtotal) + '</span></li>').join('') +
+    '</ul><div class="tt"><span>' + o.total_units + ' unidades</span><b>' + BRL(o.total) + '</b></div>' +
+    '<div class="tools" style="margin:0"><button class="btn sm or" data-a="st">' + (o.status === 'separado' ? 'Voltar para novo' : '✔ Marcar como separado') + '</button>' +
+    '<button class="btn sm" data-a="cp">Copiar pedido</button></div></div>').join('')
+    : '<div class="empty">Nenhum pedido aqui.</div>';
+}
+$('of').addEventListener('change', renderOrders);
+$('oRef').addEventListener('click', loadOrders);
+$('oList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const o = O.find(x => String(x.id) === b.closest('.ord').dataset.id);
+  if (b.dataset.a === 'cp') {
+    const t = orderText({ customer: o.customer, items: o.items, units: o.total_units, total: o.total }) + '\n\nPedido #' + o.id + ' · ' + fmtDate(o.created_at);
+    try { await navigator.clipboard.writeText(t); }
+    catch (x) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    b.textContent = '✔ Copiado'; setTimeout(() => b.textContent = 'Copiar pedido', 1500); return;
+  }
+  b.disabled = true;
+  try {
+    const st = o.status === 'separado' ? 'novo' : 'separado';
+    await guard(() => API.rest('orders?id=eq.' + o.id, { method: 'PATCH', body: { status: st } }));
+    o.status = st; const n = O.filter(x => x.status === 'novo').length; $('nNew').hidden = !n; $('nNew').textContent = n;
+    renderOrders();
+  } catch (err) { alert('Erro: ' + err.message); b.disabled = false; }
+});
+setInterval(() => { if (!document.hidden && API.session && API.session.access_token) loadOrders(); }, 30000);
+
+/* ---------- configurações ---------- */
+let logoBlob = null, logoReset = false;
+async function loadSettings() {
+  try {
+    const r = await guard(() => API.rest('settings?id=eq.1&select=*')); S = r[0] || {};
+    $('sTitle').value = S.banner_title || ''; $('sSub').value = S.banner_subtitle || '';
+    $('sLoc').value = S.location_text || ''; $('sMin').value = S.min_order; $('sWa').value = S.whatsapp || '';
+    $('sLogo').src = S.banner_image || 'img/logo.webp'; logoBlob = null; logoReset = false;
+  } catch (err) { $('sMsg').className = 'msg err'; $('sMsg').textContent = 'Erro: ' + err.message; }
+}
+$('sLogoFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = await loadImg(url); URL.revokeObjectURL(url);
+  const k = Math.min(1, 900 / im.naturalWidth), cv = document.createElement('canvas');
+  cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+  cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+  logoBlob = await toBlob(cv, 'image/webp', 0.85);
+  if (!logoBlob || logoBlob.type !== 'image/webp') logoBlob = await toBlob(cv, 'image/png');
+  logoReset = false; $('sLogo').src = URL.createObjectURL(logoBlob);
+});
+$('sLogoReset').addEventListener('click', () => { logoBlob = null; logoReset = true; $('sLogo').src = 'img/logo.webp'; });
+$('fSet').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('sMsg'); m.className = 'msg'; m.textContent = 'Salvando...'; $('sBtn').disabled = true;
+  try {
+    const wa = $('sWa').value.replace(/\D/g, '');
+    if (wa && (wa.length < 12 || wa.length > 13)) throw new Error('WhatsApp inválido. Use 55 + DDD + número.');
+    const data = {
+      banner_title: $('sTitle').value.trim() || 'T2M SUPLEMENTOS', banner_subtitle: $('sSub').value.trim() || 'ATACADO',
+      location_text: $('sLoc').value.trim(), min_order: Math.max(0, parseFloat($('sMin').value) || 0), whatsapp: wa, updated_at: new Date().toISOString()
+    };
+    const old = S.banner_image;
+    if (logoBlob) data.banner_image = await guard(() => API.upload('banner-' + Date.now() + (logoBlob.type === 'image/png' ? '.png' : '.webp'), logoBlob));
+    else if (logoReset) data.banner_image = null;
+    await guard(() => API.rest('settings?id=eq.1', { method: 'PATCH', body: data }));
+    if ((logoBlob || logoReset) && old) API.removeFile(old);
+    m.className = 'msg ok'; m.textContent = '✔ Configurações salvas.'; loadSettings();
+  } catch (err) { m.className = 'msg err'; m.textContent = 'Erro: ' + err.message; }
+  $('sBtn').disabled = false;
+});
+
+if (!API.configured) { document.body.innerHTML = '<p class="empty">Painel ainda não configurado.</p>'; }
+else view();
+}
+</script>
+</body>
+</html>
